@@ -7,14 +7,14 @@
     "cycles": {
         "18": {
             "role": "stable",
-            "xwikiVersion": "18.9.0",
-            "xwikiSha256": "e15f79ad379cca52cdeb22035c2fd4d04aad8b18acefbe429e770943bde2c823",
-            "mysqlJDBCVersion": "26.7.0",
-            "mysqlJDBCSha256": "69084713593a4aa8d07c383619b9639276f08bccf8faf1c562178147d389b1e1",
-            "mariadbJDBCVersion": "3.5.10",
-            "mariadbJDBCSha256": "919b8c1c771d9ee3465811462f242c9543ab401e140c64988ddbf1d8abcb18b2",
-            "postgresJDBCVersion": "42.7.14",
-            "postgresJDBCSha256": "73914527305a40cce504b0d3d90b23caf565136912d607ae8ae7c5895512332c",
+            "xwikiVersion": "18.10.0",
+            "xwikiSha256": "90d59bd2c1e6517aa164d89bb8e846efdd3df897bc07b1911a56395ad1258ba6",
+            "mysqlJDBCVersion": "26.10.0",
+            "mysqlJDBCSha256": "cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e",
+            "mariadbJDBCVersion": "4.0.0",
+            "mariadbJDBCSha256": "bb1211dac59ef4c54b7a8ad4755a913d36d2e81b34ca1d4cb9ffa9d5633df01f",
+            "postgresJDBCVersion": "42.7.15",
+            "postgresJDBCSha256": "9776fca62dfc84f312d5c1aff9791f6f3cf56d518a8eca4a3a8dca7a95ef8881",
             "tomcatImageTag": {
                 "tomcatVersion": "10",
                 "javaVersion": "25"
