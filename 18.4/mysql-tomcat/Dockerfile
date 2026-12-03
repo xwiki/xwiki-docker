@@ -116,9 +116,9 @@ RUN set -eux; \
 # Install XWiki as the ROOT webapp context in Tomcat
 # Create the Tomcat temporary directory
 # Configure the XWiki permanent directory
-ENV XWIKI_VERSION="18.4.8"
+ENV XWIKI_VERSION="18.4.9"
 ENV XWIKI_URL_PREFIX "https://maven.xwiki.org/releases/org/xwiki/platform/xwiki-platform-distribution-war/${XWIKI_VERSION}"
-ENV XWIKI_DOWNLOAD_SHA256 26f65eaed606ad84cfa9434304b9d5e2b77a9d3cb7b791e63df56646af574feb
+ENV XWIKI_DOWNLOAD_SHA256 7adcab231cd0c187bc1cebd01487cf6287d9ac183052474a57d572d72643ae68
 RUN set -eux; \
   rm -rf /usr/local/tomcat/webapps/*; \
   mkdir -p /usr/local/tomcat/temp; \
