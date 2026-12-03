@@ -79,23 +79,25 @@ ENV CURL_OPTIONS="-fSL --retry 5 --retry-all-errors --retry-delay 5 --connect-ti
 
 # Install a controlled version of LibreOffice (the one XWiki supports and tests against, i.e. the LTS version) instead
 # of the version shipped by the base image's own distribution release, so that it doesn't drift from the tested
-# version. We take it from the Document Foundation download site (the same source and version used by the XWiki
-# Docker-based test framework) and verify its sha256. Since the official image is built for both amd64 and arm64, we
-# select the download matching the architecture and its sha256. The architecture is read from the image itself with
+# version. We take it from the Document Foundation download archive and verify its sha256. The main download site
+# redirects to a randomly chosen mirror, and a mirror with a broken TLS setup fails the build. The archive serves the
+# files itself and keeps every version, while the main site's 'stable' directory drops a version once it leaves the
+# stable branch. Since the official image is built for both amd64 and arm64, we select the download matching the
+# architecture and its sha256. The architecture is read from the image itself with
 # dpkg --print-architecture rather than from Docker's TARGETARCH build argument, because TARGETARCH is only set
 # automatically by BuildKit and the Docker Official Images infrastructure builds with the classic builder, where it
 # would expand to the empty string. We install into /opt and symlink /opt/libreoffice, which is one of the paths XWiki
 # (through JODConverter) probes to locate the LibreOffice installation automatically, so no extra configuration is
 # needed. The deb packages install into /opt/libreoffice<major>.<minor>, so the symlink target is derived from
-# LIBREOFFICE_VERSION by stripping its patch component rather than by globbing /opt. The -n flag of ln is what makes it
-# replace /opt/libreoffice itself: without it, ln dereferences an already-existing symlink to a directory and creates
-# the new link inside that directory instead. We then check that the symlink resolves to an actual soffice binary:
-# since it is the only thing making JODConverter find LibreOffice, an installation landing elsewhere must fail the
-# build rather than produce an image where office import/export silently doesn't work.
-ENV LIBREOFFICE_VERSION="26.2.7"
+# LIBREOFFICE_VERSION by stripping its patch and build components rather than by globbing /opt. The -n flag of ln
+# is what makes it replace /opt/libreoffice itself: without it, ln dereferences an already-existing symlink to a
+# directory and creates the new link inside that directory instead. We then check that the symlink resolves to an
+# actual soffice binary: since it is the only thing making JODConverter find LibreOffice, an installation landing
+# elsewhere must fail the build rather than produce an image where office import/export silently doesn't work.
+ENV LIBREOFFICE_VERSION="26.2.7.3"
 ENV LIBREOFFICE_SHA256_AMD64="8cd04a88396a9230264ff784ec89cc090cbfd0960c192483ba2b80fa53939416"
 ENV LIBREOFFICE_SHA256_ARM64="d871da75fe387f9dab5acb7569d46d1098835c25b53695c89152f5194ad34411"
-ENV LIBREOFFICE_URL_PREFIX="https://download.documentfoundation.org/libreoffice/stable/${LIBREOFFICE_VERSION}/deb"
+ENV LIBREOFFICE_URL_PREFIX="https://downloadarchive.documentfoundation.org/libreoffice/old/${LIBREOFFICE_VERSION}/deb"
 RUN set -eux; \
   LO_ARCH="$(dpkg --print-architecture)"; \
   case "$LO_ARCH" in \
@@ -109,7 +111,7 @@ RUN set -eux; \
   mkdir -p /tmp/libreoffice; \
   tar -C /tmp/libreoffice -xf /tmp/libreoffice.tar.gz; \
   dpkg -i /tmp/libreoffice/LibreOffice_${LIBREOFFICE_VERSION}*_Linux_*_deb/DEBS/*.deb; \
-  ln -fns "/opt/libreoffice${LIBREOFFICE_VERSION%.*}" /opt/libreoffice; \
+  ln -fns "/opt/libreoffice${LIBREOFFICE_VERSION%.*.*}" /opt/libreoffice; \
   test -x /opt/libreoffice/program/soffice; \
   rm -rf /tmp/libreoffice /tmp/libreoffice.tar.gz
 
