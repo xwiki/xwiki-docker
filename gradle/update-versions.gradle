@@ -276,9 +276,10 @@ task updateJava() {
     }
 }
 
-// Resolve the LibreOffice version to pin (the LTS one, i.e. the latest patch of the previous stable branch) and its
-// per-architecture sha256 from the Document Foundation, then rewrite the 'libreoffice' values in 'versions.json'. This
-// mirrors how XWiki resolves 'libreoffice.version=lts' at test time (see LibreOfficeResolver in
+// Resolve the LibreOffice version to pin (the LTS one, i.e. the latest patch of the previous stable branch) as its full
+// 4-part build number (the highest build of that version on the download archive, i.e. the release) and the
+// per-architecture sha256 of its archives from the Document Foundation, then rewrite the 'libreoffice' values in
+// 'versions.json'. This mirrors how XWiki resolves 'libreoffice.version=lts' at test time (see LibreOfficeResolver in
 // xwiki-platform-test-docker) but bakes a concrete, sha256-verified value into the data file so that image generation
 // stays reproducible.
 task updateLibreOffice() {
@@ -308,13 +309,32 @@ task updateLibreOffice() {
 
         // Keep the latest patch of the LTS branch.
         def lts = versions.findAll { it.major == ltsBranch[0] && it.minor == ltsBranch[1] }.max { it.patch }
-        def newVersion = "${lts.major}.${lts.minor}.${lts.patch}"
+        def ltsRelease = "${lts.major}.${lts.minor}.${lts.patch}"
+
+        // The archive lists every build of a version (e.g. 26.2.7.1, 26.2.7.2, 26.2.7.3). The highest is the release.
+        def archiveUrl = 'https://downloadarchive.documentfoundation.org/libreoffice/old/'
+        def buildPattern = /href="${java.util.regex.Pattern.quote(ltsRelease)}\.(\d+)\/"/
+        def builds = (httpGetText(archiveUrl) =~ buildPattern).collect { full, number -> number as int }
+        if (builds.isEmpty()) {
+            throw new GradleException("Failed to find any build of LibreOffice ${ltsRelease} at [$archiveUrl]")
+        }
+        def newVersion = "${ltsRelease}.${builds.max()}"
 
         // Read the sha256 the Document Foundation publishes next to each archive (format: "<sha256>  <filename>").
+        def readSha256 = { String url -> httpGetText(url).trim().split(/\s+/)[0] }
+        // The images download from the archive, but the release is what 'stable' serves. Requiring both to publish the
+        // same sha256 catches an archive that does not have the release build yet, where the highest build is an RC.
         def resolveSha256 = { String archDir, String archFile ->
-            def url = "${stableUrl}${newVersion}/deb/${archDir}/" +
-                "LibreOffice_${newVersion}_Linux_${archFile}_deb.tar.gz.sha256"
-            return httpGetText(url).trim().split(/\s+/)[0]
+            def archived = readSha256("${archiveUrl}${newVersion}/deb/${archDir}/" +
+                "LibreOffice_${newVersion}_Linux_${archFile}_deb.tar.gz.sha256")
+            def released = readSha256("${stableUrl}${ltsRelease}/deb/${archDir}/" +
+                "LibreOffice_${ltsRelease}_Linux_${archFile}_deb.tar.gz.sha256")
+            if (archived != released) {
+                throw new GradleException("The ${archDir} archive of LibreOffice build ${newVersion} " +
+                    "at [$archiveUrl] does not match the ${ltsRelease} release. The archive may not have the release " +
+                    "build yet.")
+            }
+            return archived
         }
         def newSha256Amd64 = resolveSha256('x86_64', 'x86-64')
         def newSha256Arm64 = resolveSha256('aarch64', 'aarch64')

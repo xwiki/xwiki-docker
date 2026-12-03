@@ -38,9 +38,9 @@ defaultTasks 'generate', 'generateWorkflows'
 def variants = ['mysql-tomcat', 'mariadb-tomcat', 'postgres-tomcat']
 
 // The version data model: the per-cycle XWiki version + sha256, the per-cycle JDBC driver versions + sha256, and the
-// LibreOffice version + one sha256 per CPU architecture (the official image is built for both amd64 and arm64). It is
-// kept in the 'versions.json' data file rather than in this script so that the configuration stays separate from the
-// build logic and is easy to update programmatically. Each cycle carries:
+// LibreOffice version (its full 4-part build number) and one sha256 per CPU architecture (the official image is built
+// for both amd64 and arm64). It is kept in the 'versions.json' data file rather than in this script so that the
+// configuration stays separate from the build logic and is easy to update programmatically. Each cycle carries:
 // - 'role': drives the tag aliases and the section comment generated for the official Docker library file (see
 //   'submitOfficialImage'). One of 'stable', 'lts', 'intermediate-lts', 'old-lts'; the values are checked at
 //   configuration time against the single map that defines them, in gradle/official-image.gradle.
@@ -54,15 +54,16 @@ def variants = ['mysql-tomcat', 'mariadb-tomcat', 'postgres-tomcat']
 // The LibreOffice values are shared by all the cycles, since XWiki officially supports a single LibreOffice version,
 // the LTS one (aka "Previous Release"), whatever the XWiki version, see
 // https://dev.xwiki.org/xwiki/bin/view/Community/SupportStrategy/LibreOfficeSupportStrategy/. Pinning it here means the
-// image is not at the mercy of whatever the base image's Debian release ships. It is updated by
-// './gradlew updateLibreOffice'.
+// image is not at the mercy of whatever the base image's Debian release ships. The 'version' is the full 4-part build
+// number (e.g. 26.2.7.3), which names the archives on the Document Foundation download archive and from which the /opt
+// installation name (e.g. 26.2) is derived. It is updated by './gradlew updateLibreOffice'.
 //
 // The artifacts the sha256 are computed from, should you ever need to check one by hand ('sha256sum <file>' on Unix,
 // 'shasum --algorithm 256 <file>' on Mac). Each is named at the URL the generated image downloads it from and not at
 // some other copy of it, since a hash computed elsewhere says nothing about the bytes the build will fetch: the XWiki
 // WAR from https://maven.xwiki.org/releases/org/xwiki/platform/xwiki-platform-distribution-war, the JDBC driver JARs
 // from Maven Central (com.mysql:mysql-connector-j, org.mariadb.jdbc:mariadb-java-client, org.postgresql:postgresql)
-// and the LibreOffice archives from https://download.documentfoundation.org/libreoffice/stable/.
+// and the LibreOffice archives from https://downloadarchive.documentfoundation.org/libreoffice/old/.
 def versionsFile = file('versions.json')
 def versionsConfig = new groovy.json.JsonSlurper().parse(versionsFile)
 def tokens = versionsConfig.cycles

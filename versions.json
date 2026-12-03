@@ -1,6 +1,6 @@
 {
     "libreoffice": {
-        "version": "26.2.7",
+        "version": "26.2.7.3",
         "sha256Amd64": "8cd04a88396a9230264ff784ec89cc090cbfd0960c192483ba2b80fa53939416",
         "sha256Arm64": "d871da75fe387f9dab5acb7569d46d1098835c25b53695c89152f5194ad34411"
     },
