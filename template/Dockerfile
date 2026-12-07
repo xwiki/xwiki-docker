@@ -92,6 +92,10 @@ ENV CURL_OPTIONS="-fSL --retry 5 --retry-all-errors --retry-delay 5 --connect-ti
 # the new link inside that directory instead. We then check that the symlink resolves to an actual soffice binary:
 # since it is the only thing making JODConverter find LibreOffice, an installation landing elsewhere must fail the
 # build rather than produce an image where office import/export silently doesn't work.
+#
+# The download site redirects each request to a randomly chosen mirror, and some mirrors are broken (bad TLS chain,
+# truncated files). curl's own retries stay on the mirror it was redirected to, so we retry the whole download up to 5
+# times, each attempt going back to the download site, like the test framework does.
 ENV LIBREOFFICE_VERSION="$libreofficeVersion"
 ENV LIBREOFFICE_SHA256_AMD64="$libreofficeSha256Amd64"
 ENV LIBREOFFICE_SHA256_ARM64="$libreofficeSha256Arm64"
@@ -104,8 +108,15 @@ RUN set -eux; \\
     *) echo "Unsupported architecture [\$LO_ARCH] for the LibreOffice installation" >&2; exit 1 ;; \\
   esac; \\
   LO_ARCHIVE="LibreOffice_\${LIBREOFFICE_VERSION}_Linux_\${LO_ARCH_FILE}_deb.tar.gz"; \\
-  curl \$CURL_OPTIONS "\${LIBREOFFICE_URL_PREFIX}/\${LO_ARCH_DIR}/\${LO_ARCHIVE}" -o /tmp/libreoffice.tar.gz; \\
-  echo "\$LO_SHA256 */tmp/libreoffice.tar.gz" | sha256sum --strict -c -; \\
+  for attempt in 1 2 3 4 5; do \\
+    if curl \$CURL_OPTIONS "\${LIBREOFFICE_URL_PREFIX}/\${LO_ARCH_DIR}/\${LO_ARCHIVE}" -o /tmp/libreoffice.tar.gz \\
+      && echo "\$LO_SHA256 */tmp/libreoffice.tar.gz" | sha256sum --strict -c -; then \\
+      break; \\
+    fi; \\
+    rm -f /tmp/libreoffice.tar.gz; \\
+    if [ "\$attempt" -eq 5 ]; then echo "Failed to download LibreOffice after 5 attempts" >&2; exit 1; fi; \\
+    sleep 5; \\
+  done; \\
   mkdir -p /tmp/libreoffice; \\
   tar -C /tmp/libreoffice -xf /tmp/libreoffice.tar.gz; \\
   dpkg -i /tmp/libreoffice/LibreOffice_\${LIBREOFFICE_VERSION}*_Linux_*_deb/DEBS/*.deb; \\
