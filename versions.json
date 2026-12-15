@@ -22,8 +22,8 @@
         },
         "18.4": {
             "role": "intermediate-lts",
-            "xwikiVersion": "18.4.9",
-            "xwikiSha256": "7adcab231cd0c187bc1cebd01487cf6287d9ac183052474a57d572d72643ae68",
+            "xwikiVersion": "18.4.10",
+            "xwikiSha256": "bf6ecb53594fca72c2f9db859f2130cbf1c812805805990467f7f275c59b7dc7",
             "mysqlJDBCVersion": "26.10.0",
             "mysqlJDBCSha256": "cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e",
             "mariadbJDBCVersion": "4.0.0",
