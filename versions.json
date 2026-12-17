@@ -53,14 +53,14 @@
         "16": {
             "role": "old-lts",
             "libraryComment": "# Previous LTS - Added back temporarily",
-            "xwikiVersion": "16.10.19",
-            "xwikiSha256": "ad7de1e6a40746f778fb37320491b1ee0d9cfbead8a2dda666ed028a2593bb34",
+            "xwikiVersion": "16.10.20",
+            "xwikiSha256": "ff65588b93b9445262961ac901cd71f64e4599d0656f1ac6ae145c9d4c6b90a8",
             "mysqlJDBCVersion": "9.7.0",
             "mysqlJDBCSha256": "0353648eaa1c91e0f4020c959abf756bc866ffd583df22ae6b6f6e0cbd43eb44",
             "mariadbJDBCVersion": "3.5.10",
             "mariadbJDBCSha256": "919b8c1c771d9ee3465811462f242c9543ab401e140c64988ddbf1d8abcb18b2",
-            "postgresJDBCVersion": "42.7.13",
-            "postgresJDBCSha256": "6e0e4cc2d8cae902084f8a2b18728b073a6fd9d1f87c9d8bff8f298c18185b93",
+            "postgresJDBCVersion": "42.7.15",
+            "postgresJDBCSha256": "9776fca62dfc84f312d5c1aff9791f6f3cf56d518a8eca4a3a8dca7a95ef8881",
             "tomcatImageTag": {
                 "tomcatVersion": "9",
                 "javaVersion": "21"
