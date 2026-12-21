@@ -53,8 +53,8 @@
         "16": {
             "role": "old-lts",
             "libraryComment": "# Previous LTS - Added back temporarily",
-            "xwikiVersion": "16.10.20",
-            "xwikiSha256": "ff65588b93b9445262961ac901cd71f64e4599d0656f1ac6ae145c9d4c6b90a8",
+            "xwikiVersion": "16.10.21",
+            "xwikiSha256": "dff6ada53303f00272601f6788d5c2747595bc590196deec0cda322918f86be4",
             "mysqlJDBCVersion": "9.7.0",
             "mysqlJDBCSha256": "0353648eaa1c91e0f4020c959abf756bc866ffd583df22ae6b6f6e0cbd43eb44",
             "mariadbJDBCVersion": "3.5.10",
