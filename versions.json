@@ -7,8 +7,8 @@
     "cycles": {
         "18": {
             "role": "stable",
-            "xwikiVersion": "18.10.1",
-            "xwikiSha256": "fb3930561487e3bf456c969858ae874608fa2362ac58ae40be606841b24a7f8e",
+            "xwikiVersion": "18.10.2",
+            "xwikiSha256": "e7f65c6c8f5128686b21daa5866f17ea06a2d085b635f7be217cb3e01dc3ad0a",
             "mysqlJDBCVersion": "26.10.0",
             "mysqlJDBCSha256": "cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e",
             "mariadbJDBCVersion": "4.0.0",
