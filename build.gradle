@@ -42,8 +42,8 @@ def variants = ['mysql-tomcat', 'mariadb-tomcat', 'postgres-tomcat']
 // kept in the 'versions.json' data file rather than in this script so that the configuration stays separate from the
 // build logic and is easy to update programmatically. Each cycle carries:
 // - 'role': drives the tag aliases and the section comment generated for the official Docker library file (see
-//   'submitOfficialImage'). One of 'stable', 'lts', 'intermediate-lts', 'old-lts'; the values are checked at
-//   configuration time against the single map that defines them, in gradle/official-image.gradle.
+//   'submitOfficialImage'). One of 'stable', 'stable-lts', 'lts', 'intermediate-lts', 'old-lts'; the values are
+//   checked at configuration time against the single map that defines them, in gradle/official-image.gradle.
 // - 'xwikiVersion' / 'xwikiSha256': the WAR the image downloads, updated by './gradlew updateXWiki'.
 // - the per-DB JDBC driver version + sha256: updated by './gradlew updateJDBC' from the cycle's own xwiki-platform POM
 //   (i.e. the versions XWiki was tested against, stored per cycle since each cycle may test against different ones).
