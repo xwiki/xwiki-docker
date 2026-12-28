@@ -18,6 +18,21 @@
  * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
  */
 
+def capture = project.capture
+
+task checkMaster() {
+    doLast {
+        if (capture(['git', 'branch', '--show-current']) != 'master') {
+            throw new GradleException("The release must be run from master, run 'git checkout master' first.")
+        }
+        capture(['git', 'fetch'])
+        if (capture(['git', 'rev-list', '--count', 'HEAD..@{upstream}']) != '0') {
+            throw new GradleException("master is outdated, run 'git pull' first.")
+        }
+    }
+}
+tasks.named('updateXWiki').configure { mustRunAfter('checkMaster') }
+
 // Pre-push release umbrella: refresh the XWiki, JDBC, Java and LibreOffice versions, regenerate all the images and the
 // workflow, then smoke-test the cycles that changed. After this, review/commit/push docker-xwiki, then run
 // './gradlew submitOfficialImage' to open the official Docker library Pull Request. This automates the "Update Docker
@@ -25,8 +40,8 @@
 task release() {
     group = 'release'
     description = 'Updates every version, regenerates everything and smoke tests what changed.'
-    dependsOn 'updateXWiki', 'updateJDBC', 'updateJava', 'updateLibreOffice', 'generate', 'generateWorkflows',
-        'smokeTest'
+    dependsOn 'checkMaster', 'updateXWiki', 'updateJDBC', 'updateJava', 'updateLibreOffice', 'generate',
+        'generateWorkflows', 'smokeTest'
 }
 
 // Ordering so that a single 'release' invocation composes correctly: version updates first (JDBC and Java after XWiki,
