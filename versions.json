@@ -6,7 +6,7 @@
     },
     "cycles": {
         "18": {
-            "role": "stable",
+            "role": "stable-lts",
             "xwikiVersion": "18.10.2",
             "xwikiSha256": "e7f65c6c8f5128686b21daa5866f17ea06a2d085b635f7be217cb3e01dc3ad0a",
             "mysqlJDBCVersion": "26.10.0",
@@ -36,7 +36,7 @@
             }
         },
         "17": {
-            "role": "lts",
+            "role": "old-lts",
             "xwikiVersion": "17.10.16",
             "xwikiSha256": "2480c7df20a77fc40e3d6d7d5c6e0690e1579e4993f1195d0855e6209c301a2c",
             "mysqlJDBCVersion": "26.10.0",

@@ -68,8 +68,11 @@ def libraryGitBranch = 'master'
 // used for it in the Pull Request body. One map for both, so that a role cannot be half-declared: declaring it in one
 // place and not in the other would leave the Pull Request body rendering that role as 'null' while everything else
 // looked right.
+// 'stable-lts' is for the period between the release of a new Cycle LTS (N.10.2) and the one of the next cycle's first
+// version (N+1.0), during which the same version is both the latest stable and the LTS.
 def libraryRoles = [
     'stable': [comment: '# Latest stable', label: 'stable'],
+    'stable-lts': [comment: '# LTS & Stable', label: 'stable and LTS'],
     'intermediate-lts': [comment: '# Intermediate LTS', label: 'intermediate LTS'],
     'lts': [comment: '# LTS', label: 'LTS'],
     'old-lts': [comment: '# Previous LTS', label: 'previous LTS']
@@ -85,10 +88,18 @@ tokens.each { cycle, data ->
             "one of ${libraryRoles.keySet()}.")
     }
 }
-def stableCycles = tokens.findAll { cycle, data -> data.role == 'stable' }.keySet()
+def stableRoles = ['stable', 'stable-lts']
+def ltsRoles = ['lts', 'stable-lts']
+def stableCycles = tokens.findAll { cycle, data -> data.role in stableRoles }.keySet()
 if (stableCycles.size() != 1) {
-    throw new GradleException("Exactly one cycle of [versions.json] must declare the 'stable' role, found " +
-        "${stableCycles.isEmpty() ? 'none' : stableCycles}.")
+    throw new GradleException("Exactly one cycle of [versions.json] must declare one of the ${stableRoles} roles, " +
+        "found ${stableCycles.isEmpty() ? 'none' : stableCycles}.")
+}
+// Two cycles publishing the same 'lts' tags would be refused upstream.
+def ltsCycles = tokens.findAll { cycle, data -> data.role in ltsRoles }.keySet()
+if (ltsCycles.size() > 1) {
+    throw new GradleException("At most one cycle of [versions.json] can declare one of the ${ltsRoles} roles, found " +
+        "${ltsCycles}.")
 }
 
 // The version tags a cycle contributes, from most to least generic. A major-only cycle key (e.g. '18', version 18.5.0)
@@ -111,13 +122,14 @@ def libraryTags = { String variant, String db, boolean isDefault, String role, L
         tags += prefixes
     }
     tags += prefixes.collect { "${it}-${variant}".toString() }
-    if (role == 'stable') {
+    if (role in stableRoles) {
         tags += variant
         tags += ["stable-${variant}".toString(), "stable-${db}".toString()]
         if (isDefault) {
             tags += ['stable', 'latest']
         }
-    } else if (role == 'lts') {
+    }
+    if (role in ltsRoles) {
         tags += ["lts-${variant}".toString(), "lts-${db}".toString()]
         if (isDefault) {
             tags += 'lts'
