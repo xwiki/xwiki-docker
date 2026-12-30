@@ -93,9 +93,10 @@ ENV CURL_OPTIONS="-fSL --retry 5 --retry-all-errors --retry-delay 5 --connect-ti
 # since it is the only thing making JODConverter find LibreOffice, an installation landing elsewhere must fail the
 # build rather than produce an image where office import/export silently doesn't work.
 #
-# The download site redirects each request to a randomly chosen mirror, and some mirrors are broken (bad TLS chain,
-# truncated files). curl's own retries stay on the mirror it was redirected to, so we retry the whole download up to 5
-# times, each attempt going back to the download site, like the test framework does.
+# The download site redirects each request to one of its mirrors, and some mirrors are broken (bad TLS chain, wrong
+# file). curl's own retries request a new redirect each time, but don't cover a file whose sha256 doesn't match. Thus
+# we retry the download and its verification together, up to 5 times, which also gives more chances to get a healthy
+# mirror.
 ENV LIBREOFFICE_VERSION="26.2.7"
 ENV LIBREOFFICE_SHA256_AMD64="8cd04a88396a9230264ff784ec89cc090cbfd0960c192483ba2b80fa53939416"
 ENV LIBREOFFICE_SHA256_ARM64="d871da75fe387f9dab5acb7569d46d1098835c25b53695c89152f5194ad34411"
@@ -127,9 +128,9 @@ RUN set -eux; \
 # Install XWiki as the ROOT webapp context in Tomcat
 # Create the Tomcat temporary directory
 # Configure the XWiki permanent directory
-ENV XWIKI_VERSION="17.10.15"
+ENV XWIKI_VERSION="17.10.16"
 ENV XWIKI_URL_PREFIX "https://maven.xwiki.org/releases/org/xwiki/platform/xwiki-platform-distribution-war/${XWIKI_VERSION}"
-ENV XWIKI_DOWNLOAD_SHA256 d9d761d6ac4a86c8bb2733ea9a872ef54162ab1c528fb58ed5da0ccd304525b4
+ENV XWIKI_DOWNLOAD_SHA256 2480c7df20a77fc40e3d6d7d5c6e0690e1579e4993f1195d0855e6209c301a2c
 RUN set -eux; \
   rm -rf /usr/local/tomcat/webapps/*; \
   mkdir -p /usr/local/tomcat/temp; \
@@ -142,8 +143,8 @@ RUN set -eux; \
 # Copy the JDBC driver in the XWiki webapp
 # We take the database driver version from the Maven Central repository since we want to control the version 
 # used and have it being consistent with what is tested in the CI.
-ENV POSTGRES_JDBC_VERSION="42.7.14"
-ENV POSTGRES_JDBC_SHA256="73914527305a40cce504b0d3d90b23caf565136912d607ae8ae7c5895512332c"
+ENV POSTGRES_JDBC_VERSION="42.7.15"
+ENV POSTGRES_JDBC_SHA256="9776fca62dfc84f312d5c1aff9791f6f3cf56d518a8eca4a3a8dca7a95ef8881"
 ENV POSTGRES_JDBC_PREFIX="https://repo1.maven.org/maven2/org/postgresql/postgresql/${POSTGRES_JDBC_VERSION}"
 ENV POSTGRES_JDBC_ARTIFACT="postgresql-${POSTGRES_JDBC_VERSION}.jar"
 ENV POSTGRES_JDBC_TARGET="/usr/local/tomcat/webapps/ROOT/WEB-INF/lib/${POSTGRES_JDBC_ARTIFACT}"

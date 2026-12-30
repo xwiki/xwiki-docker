@@ -93,9 +93,10 @@ ENV CURL_OPTIONS="-fSL --retry 5 --retry-all-errors --retry-delay 5 --connect-ti
 # since it is the only thing making JODConverter find LibreOffice, an installation landing elsewhere must fail the
 # build rather than produce an image where office import/export silently doesn't work.
 #
-# The download site redirects each request to a randomly chosen mirror, and some mirrors are broken (bad TLS chain,
-# truncated files). curl's own retries stay on the mirror it was redirected to, so we retry the whole download up to 5
-# times, each attempt going back to the download site, like the test framework does.
+# The download site redirects each request to one of its mirrors, and some mirrors are broken (bad TLS chain, wrong
+# file). curl's own retries request a new redirect each time, but don't cover a file whose sha256 doesn't match. Thus
+# we retry the download and its verification together, up to 5 times, which also gives more chances to get a healthy
+# mirror.
 ENV LIBREOFFICE_VERSION="$libreofficeVersion"
 ENV LIBREOFFICE_SHA256_AMD64="$libreofficeSha256Amd64"
 ENV LIBREOFFICE_SHA256_ARM64="$libreofficeSha256Arm64"
